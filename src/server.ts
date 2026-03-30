@@ -29,11 +29,12 @@ app.post("/enrich", async (req, res) => {
     return;
   }
 
+  const taskId = (req.query.taskId as string) || "apollo-enrichment-pipeline";
   const payload = parsed.data;
-  console.log(`[enrich] Received request for ${payload.companies.length} companies`);
+  console.log(`[enrich] Received request for ${payload.companies.length} companies, task: ${taskId}`);
 
   try {
-    const triggered = await tasks.trigger("apollo-enrichment-pipeline", payload);
+    const triggered = await tasks.trigger(taskId, payload);
     console.log(`[enrich] Run started: ${triggered.id}`);
 
     for await (const run of runs.subscribeToRun(triggered.id)) {
